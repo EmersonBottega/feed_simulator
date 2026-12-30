@@ -875,6 +875,33 @@ profissional**, mas a integração de produção continua pendente. Não
 versionar tokens, cursores, respostas pessoais completas nem URLs de
 mídia possivelmente temporárias.
 
+### 11.6. Segunda etapa de validacao da Meta (2026-12-29)
+
+A pesquisa da documentacao oficial e a separacao entre resultados
+experimentais e pendencias estao registradas no
+[relatorio tecnico da segunda etapa](./feed-preview-validacao-meta-etapa-2.md).
+
+Pontos relevantes para a decisao tecnica:
+
+-   O teste anterior nao comprova acesso para usuarios sem papel no app;
+    avaliar Advanced Access, App Review e Business Verification.
+-   No fluxo Facebook Login, o usuario do Feed Preview precisa autorizar
+    sua propria conta profissional Business/Creator vinculada a uma
+    Pagina. O perfil consultado continua precisando ser elegivel para
+    Business Discovery.
+-   A Meta documenta `thumbnail_url` para objetos `VIDEO`, mas ainda nao
+    ha evidencia experimental da sua presenca nos posts e filhos de
+    carrossel testados.
+-   A cota efetiva para Business Discovery nao e um numero fixo
+    publicado por usuario; a API aplica Platform Rate Limits ao token
+    de usuario.
+-   A documentacao atual informa que a ordenacao nao e suportada. A
+    resposta anterior em ordem decrescente nao prova que
+    `media.limit(9)` sempre traga os nove posts mais recentes.
+-   Decisao preservada: cada post, inclusive `CAROUSEL_ALBUM`, ocupa uma
+    celula. Os filhos do carrossel sao exibidos somente na visualizacao
+    interna.
+
 ------------------------------------------------------------------------
 
 ## 12. Roteiro de implementação
