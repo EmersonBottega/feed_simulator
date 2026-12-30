@@ -1,7 +1,7 @@
 # Feed Preview --- Plano Técnico: Carregamento de Perfil e Simulação do Feed
 
-> **Status:** Plano técnico proposto --- sujeito à validação da
-> integração com o Instagram\
+> **Status:** Business Discovery validado manualmente para um perfil;
+> integração do produto e acesso de produção ainda pendentes\
 > **Escopo:** Consulta de perfil, carregamento das publicações e
 > simulação local do feed\
 > **Prioridade:** Alta --- principal risco técnico do MVP\
@@ -277,9 +277,9 @@ como cada publicação será representada.
   Imagem                              Utilizar a imagem principal, se
                                       disponível.
 
-  Carrossel                           Utilizar a imagem principal/capa do
-                                      conjunto, conforme os dados e
-                                      permissões disponíveis.
+  Carrossel                           Utilizar a capa como uma célula do
+                                      feed e manter os itens filhos para
+                                      visualizar o carrossel completo.
 
   Vídeo/Reel                          Utilizar thumbnail/capa, se
                                       disponível e permitido.
@@ -724,18 +724,14 @@ suficientes para montar uma grade útil a partir de uma URL de perfil.
 
 ### 11.2. Escopo
 
--   Criar uma pequena aplicação/script em Ruby.
--   Configurar credenciais de teste da integração oficial.
--   Consultar um perfil profissional público compatível.
--   Validar permissões e acesso necessários.
--   Recuperar os dados de publicações.
--   Verificar timestamp, tipo de mídia, permalink e URL de
-    imagem/thumbnail.
--   Testar carrosséis e vídeos.
--   Validar paginação e ordenação.
--   Produzir um JSON normalizado.
--   Exibir as imagens retornadas em uma página de teste, respeitando as
-    condições de uso.
+-   Começar com uma consulta manual no Graph API Explorer.
+-   Consultar um perfil público compatível com Business Discovery.
+-   Registrar os campos e tipos de mídia retornados, sem salvar tokens
+    ou URLs de mídia possivelmente temporárias.
+-   Depois da validação manual, testar thumbnails, carrosséis, paginação
+    e exibição em uma página de teste.
+-   Implementar um script/backend somente após confirmar os requisitos
+    de acesso e de uso.
 
 ### 11.3. Casos de teste
 
@@ -792,57 +788,164 @@ Se a API oficial não atender aos tipos de perfil desejados, avaliar
 fornecedor externo conforme a seção 5.3. Não iniciar o desenvolvimento
 completo com base na suposição de que a cobertura será universal.
 
+### 11.5. Resultado do spike manual --- Graph API Explorer (2026-12-29)
+
+Foi criado no Meta for Developers um aplicativo chamado **Feed Preview**,
+configurado para gerenciar mensagens e conteúdo no Instagram com
+**Facebook Login**. A conta profissional do projeto foi conectada a uma
+Página do Facebook. O teste utilizou um token de usuário com as
+permissões:
+
+-   `instagram_basic`
+-   `instagram_manage_insights`
+-   `pages_show_list`
+-   `pages_read_engagement`
+
+IDs, tokens, respostas brutas e URLs de mídia não são registrados neste
+plano.
+
+#### Identificação da conta de origem
+
+A consulta `GET /{FACEBOOK_PAGE_ID}?fields=id,name,instagram_business_account`
+retornou o objeto `instagram_business_account`. Isso confirmou que a
+conta profissional conectada pode ser identificada para servir de
+origem às consultas Business Discovery. O ID real não é copiado para
+este documento.
+
+#### Consulta do perfil profissional
+
+No Graph API Explorer, versão `v27.0`, foi testado o perfil
+`deborapfgoncalvess`. A consulta abaixo retornou dados do perfil e nove
+publicações:
+
+```text
+GET /{INSTAGRAM_BUSINESS_ACCOUNT_ID}
+?fields=business_discovery.username({USERNAME}){username,name,biography,followers_count,media_count,media.limit(9){id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{id,media_type,media_url}}}
+```
+
+Foram retornados campos de perfil e de mídia como username, nome,
+biografia, contagens, identificador, legenda, tipo de mídia, permalink
+e timestamp. O ID real da conta de origem não é copiado para este
+documento.
+
+Na amostra detalhada anteriormente, os nove itens eram cinco
+`CAROUSEL_ALBUM`, três `VIDEO` e uma `IMAGE`. `media_url` estava presente
+em oito dos nove itens; um vídeo não o retornou, e alguns `media_url` de
+vídeo apontavam para arquivos de vídeo, não imagens. Os timestamps
+observados estavam em ordem decrescente, sem comprovar que a API garante
+essa ordenação em todas as consultas.
+
+#### Expansão de itens de carrossel
+
+A consulta direta
+`/{CAROUSEL_MEDIA_ID}/children?fields=id,media_type,media_url` retornou
+erro `100`, subcódigo `33`, naquele contexto. Ao solicitar
+`children{id,media_type,media_url}` como expansão dentro de
+`business_discovery.username(...).media`, a consulta funcionou e
+retornou oito itens filhos para um carrossel testado, incluindo imagens
+e vídeos.
+
+Conclusão: o backend pode obter os itens filhos por meio da expansão
+Business Discovery testada; não deve depender da consulta direta ao ID
+do carrossel que falhou.
+
+#### O que foi e não foi comprovado
+
+**Comprovado nesta configuração e para este perfil:**
+
+-   A Página conectada expõe o ID da conta profissional do projeto.
+-   Business Discovery retornou dados de um perfil profissional de
+    terceiros e nove publicações.
+-   A consulta expandida retornou os itens filhos de um carrossel.
+
+**Ainda pendente:**
+
+-   Disponibilidade de `thumbnail_url` suficiente para vídeos/Reels e
+    exibição confiável de cada URL retornada.
+-   Paginação e garantia da seleção dos nove itens mais recentes; a
+    ordem observada não substitui a validação por timestamp.
+-   Expiração/renovação dos tokens, limites de chamadas e acesso
+    avançado/revisão necessários para usuários externos.
+-   Permissão e condições para exibir e reter essas mídias no produto.
+-   Comportamento para perfis pessoais, privados ou outros perfis não
+    compatíveis.
+
+A prova de conceito está **aprovada para a consulta manual deste perfil
+profissional**, mas a integração de produção continua pendente. Não
+versionar tokens, cursores, respostas pessoais completas nem URLs de
+mídia possivelmente temporárias.
+
 ------------------------------------------------------------------------
 
 ## 12. Roteiro de implementação
 
-### Fase 1 --- Spike técnico do `InstagramProvider`
+### Fase 1 --- Spike da API oficial da Meta
 
--   [ ] Criar credenciais e ambiente de teste da Meta.
--   [ ] Verificar requisitos atuais de acesso e permissões.
--   [ ] Testar Business Discovery com perfil profissional compatível.
--   [ ] Verificar retorno dos campos necessários.
--   [ ] Validar paginação e ordenação.
--   [ ] Testar imagens, carrosséis e thumbnails de vídeos.
--   [ ] Documentar perfis não suportados.
--   [ ] Avaliar custo e conformidade de eventual fornecedor externo.
--   [ ] Aprovar ou rejeitar a fonte de dados escolhida.
+-   [ ] Confirmar requisitos e permissões atuais da API oficial.
+-   [x] Executar uma consulta manual de Business Discovery no Graph API
+    Explorer para o perfil de teste; a resposta trouxe nove itens.
+-   [x] Identificar a conta profissional conectada por meio da Página
+    vinculada.
+-   [x] Obter `children` por expansão dentro de Business Discovery após
+    a consulta direta a `/{MEDIA_ID}/children` falhar.
+-   [ ] Validar a disponibilidade de `thumbnail_url` para vídeos e a
+    representação visual de carrosséis.
+-   [ ] Definir apresentação dos filhos do carrossel sem transformar
+    cada mídia filha em uma publicação independente do perfil.
+-   [ ] Testar a exibição das imagens enquanto as URLs ainda forem
+    válidas, sem persistir URLs temporárias.
+-   [ ] Validar paginação e a seleção dos nove mais recentes usando
+    timestamps; não confiar na ordem da resposta.
+-   [ ] Documentar formatos, limites, custos, políticas e perfis
+    compatíveis.
+-   [ ] Confirmar permissões e nível de acesso necessários para usuários
+    que não tenham papel no aplicativo.
+-   [ ] Não adotar scraping nem fonte que viole os termos aplicáveis.
 
-### Fase 2 --- Contrato e backend
+### Fase 2 --- Protótipo React independente
 
--   [ ] Definir contrato JSON interno.
--   [ ] Implementar `UrlNormalizer` / `ProfileUrlParser`.
--   [ ] Implementar `ProfileManagementService`.
--   [ ] Implementar adapter do provider.
--   [ ] Implementar normalização de tipos de mídia.
--   [ ] Implementar ordenação/paginação conforme a fonte.
--   [ ] Implementar erros tipados.
--   [ ] Implementar timeout, cache e rate limiting.
--   [ ] Criar testes unitários e de integração com respostas simuladas.
-
-### Fase 3 --- Interface do simulador
-
--   [ ] Criar cabeçalho do perfil.
--   [ ] Criar grade responsiva 3x3.
--   [ ] Implementar placeholders e fallback de imagens.
+-   [ ] Criar grade responsiva de três colunas com nove imagens fictícias.
 -   [ ] Implementar botão `+`.
--   [ ] Implementar seleção de imagens em desktop e mobile.
--   [ ] Validar formato e tamanho.
+-   [ ] Testar seleção e validação básica de imagens em desktop e mobile.
 -   [ ] Criar prévias com `URL.createObjectURL()`.
 -   [ ] Implementar remoção e `URL.revokeObjectURL()`.
--   [ ] Implementar inserção no início da grade.
+-   [ ] Permitir reorganizar imagens sem adicionar dependência de backend.
 -   [ ] Implementar limpeza no desmontar do componente.
+-   [ ] Confirmar que arquivos não são enviados nem persistidos.
 
-### Fase 4 --- Integração e atualização
+### Fase 3 --- Integração da fonte aprovada
 
--   [ ] Integrar React com Rails.
--   [ ] Implementar carregamento e estados de erro.
--   [ ] Implementar atualização explícita do perfil.
--   [ ] Avisar antes de descartar simulações existentes.
--   [ ] Tratar URLs de imagem expiradas ou indisponíveis.
--   [ ] Validar limite gratuito no backend.
+-   [ ] Definir o contrato normalizado que o simulador consumirá.
+-   [ ] Adaptar o frontend para consumir esse contrato com dados de teste.
+-   [ ] Definir placeholders para itens sem imagem e thumbnails para
+    vídeos.
+-   [ ] Confirmar previamente os perfis anunciados como compatíveis.
 
-### Fase 5 --- Testes de borda e validação
+Nesta fase, o frontend continua usando dados de teste. Chamadas reais à
+Meta e tokens de acesso não devem ser colocados no React ou no navegador.
+
+### Fase 4 --- Backend local e integração real
+
+-   [ ] Criar a API Rails local e banco PostgreSQL, sem exigir hospedagem
+    paga.
+-   [ ] Implementar o adapter do provider para chamar a Graph API no
+    backend.
+-   [ ] Guardar tokens em configuração segura do backend, fora do Git e
+    do frontend.
+-   [ ] Integrar React à API Rails e mapear os dados para o contrato
+    normalizado.
+-   [ ] Implementar parser seguro de URL e regras de perfil.
+-   [ ] Implementar normalização, paginação, timeout, cache e rate limit.
+-   [ ] Criar testes unitários e de integração com respostas simuladas.
+
+### Fase 5 --- Conta e operação
+
+-   [ ] Implementar cadastro, autenticação e gerenciamento de perfis.
+-   [ ] Aplicar o limite de um perfil gratuito no backend.
+-   [ ] Avaliar planos pagos somente após validar o produto e os custos.
+-   [ ] Definir hospedagem e preparar a publicação após a validação.
+
+### Testes de borda nas fases correspondentes
 
 -   [ ] Testar desktop e mobile.
 -   [ ] Testar múltiplas imagens.
@@ -854,6 +957,9 @@ completo com base na suposição de que a cobertura será universal.
 -   [ ] Testar duplicidade e concorrência no limite de perfis.
 -   [ ] Testar falhas, timeout e rate limit do provider.
 -   [ ] Validar conformidade e política de retenção dos dados externos.
+
+Stripe, infraestrutura paga e funcionalidades de assinatura não fazem
+parte das fases iniciais de validação.
 
 ------------------------------------------------------------------------
 
@@ -886,9 +992,14 @@ A funcionalidade será considerada pronta quando:
 
 ## 14. Decisões pendentes
 
--   [ ] Definir a fonte de dados após a prova de conceito.
--   [ ] Confirmar os tipos de conta que o MVP suportará.
--   [ ] Confirmar permissões e processo de revisão da Meta.
+-   [ ] Confirmar se Business Discovery pode ser usado no produto e por
+    usuários externos, incluindo acesso avançado/revisão da Meta.
+-   [ ] Confirmar a cobertura anunciável: Business/Creator compatíveis;
+    perfis pessoais e privados não são presumidos como suportados.
+-   [ ] Definir como a prévia mostrará os itens filhos dos carrosséis:
+    capa como uma célula do feed e itens em uma visualização interna.
+-   [ ] Definir o tratamento de vídeos sem `thumbnail_url` e carrosséis
+    sem imagem de capa utilizável.
 -   [ ] Definir política de exibição e retenção de dados externos.
 -   [ ] Definir TTL de cache conforme os termos da fonte.
 -   [ ] Definir limite de tamanho por imagem local.

@@ -537,17 +537,18 @@ reversão.
 
 ## 14. Ordem de implementação recomendada
 
-1.  Preparar repositório e ambiente local.
-2.  Validar a integração do Instagram com uma prova de conceito isolada.
-3.  Criar backend Rails e PostgreSQL.
-4.  Criar frontend React/Vite/SCSS.
-5.  Implementar contrato API e simulador com dados de teste.
-6.  Integrar provider real após aprovação da prova de conceito.
-7.  Implementar autenticação e limite de um perfil.
-8.  Testar e publicar MVP.
-9.  Implementar Stripe somente após validar interesse e custos do
-    produto.
-10. Ajustar hospedagem conforme uso real.
+1.  Validar a API oficial da Meta em um spike curto, sem implementar o
+    backend do produto.
+2.  Finalizar e testar o protótipo React/Vite/SCSS com dados fictícios e
+    imagens somente em memória no navegador.
+3.  Integrar ao simulador uma fonte aprovada.
+4.  Desenvolver o backend Rails e o banco PostgreSQL.
+5.  Implementar cadastro, autenticação e gerenciamento de perfis.
+6.  Definir planos gratuitos e pagos após validar interesse e custos.
+7.  Escolher hospedagem e preparar a publicação.
+
+Não contratar infraestrutura paga nem implementar Stripe durante o
+spike e a validação do protótipo.
 
 ## 15. Decisões ainda pendentes
 

@@ -89,6 +89,10 @@ Na primeira versão, o produto não será:
 
 ## 4. Experiência do usuário
 
+O fluxo abaixo descreve o produto integrado, após a validação da fonte de
+dados. A primeira entrega será um protótipo sem login, backend ou
+integração externa, usando dados fictícios.
+
 ### 4.1. Fluxo principal
 
 1.  O usuário acessa o site.
@@ -448,6 +452,11 @@ livre de direitos autorais.
 Esta é a parte mais importante e também a maior dependência externa do
 produto.
 
+O MVP não suportará perfis privados. A validação priorizará perfis
+públicos profissionais (Business e Creator), caso a API oficial permita
+consultá-los nas condições necessárias. Perfis pessoais públicos não
+serão anunciados como compatíveis sem validação explícita.
+
 ### 9.1. O problema
 
 O usuário informa somente a URL de um perfil, por exemplo:
@@ -612,30 +621,38 @@ detalhadas em documento separado.
 
 ## 11. Escopo do MVP
 
-O MVP deverá conter somente o necessário para validar a proposta de
-valor.
+O desenvolvimento será feito em etapas para validar a experiência antes
+de assumir custos e complexidade de backend, autenticação e pagamentos.
 
-### Funcionalidades obrigatórias
+### Etapa 1 --- Spike da fonte de dados
 
--   [ ] Landing page.
--   [ ] Cadastro e login.
--   [ ] Painel do usuário.
--   [ ] Campo para inserir URL do Instagram.
--   [ ] Validação e normalização da URL.
--   [ ] Integração com uma fonte de dados compatível.
--   [ ] Carregamento de até nove publicações.
--   [ ] Grade responsiva de três colunas.
--   [ ] Botão para adicionar imagens.
--   [ ] Seleção de imagens em desktop e mobile.
--   [ ] Pré-visualização de imagens temporárias.
--   [ ] Inserção das imagens no início da grade.
--   [ ] Remoção de imagens adicionadas.
--   [ ] Descarte de imagens ao recarregar ou fechar a página.
--   [ ] Controle de um perfil no plano gratuito.
--   [ ] Tratamento de erros e estados de carregamento.
--   [ ] Política de privacidade e termos de uso.
+-   [ ] Validar permissões e requisitos atuais da API oficial da Meta.
+-   [ ] Verificar se é possível consultar até nove publicações recentes.
+-   [ ] Verificar URLs de imagem, formatos de mídia e permissões de
+    exibição.
+-   [ ] Documentar limites, custos, condições de uso e perfis
+    compatíveis.
+-   [ ] Não utilizar scraping ou métodos que violem os termos aplicáveis.
 
-### Fora do MVP
+### Etapa 2 --- Protótipo independente do simulador
+
+-   [ ] Exibir nove imagens fictícias em uma grade responsiva de três
+    colunas.
+-   [ ] Permitir selecionar imagens locais em computadores e celulares.
+-   [ ] Permitir adicionar, remover e reorganizar imagens.
+-   [ ] Manter arquivos somente na memória do navegador, sem upload ou
+    persistência.
+-   [ ] Implementar com React, Vite e SCSS, sem backend.
+
+### Etapas posteriores
+
+1. Integrar ao simulador uma fonte de dados aprovada.
+2. Desenvolver o backend Rails e PostgreSQL.
+3. Implementar cadastro, autenticação e gerenciamento de perfis.
+4. Definir e implementar os planos gratuito e pago.
+5. Escolher hospedagem e preparar a publicação.
+
+### Fora da validação inicial
 
 -   Agendamento de publicações.
 -   Publicação automática no Instagram.
@@ -646,29 +663,23 @@ valor.
 -   Colaboração entre usuários.
 -   Compartilhamento público de layouts.
 -   Aplicativo nativo para Android ou iOS.
+-   Backend, banco de dados, cadastro, autenticação e pagamentos.
 -   Persistência de projetos e imagens entre sessões.
 
-## 12. Critérios de aceitação
+## 12. Critérios de aceitação do protótipo
 
-O MVP será considerado funcional quando:
-
-1.  Um usuário conseguir criar uma conta e entrar no sistema.
-2.  Um usuário gratuito conseguir cadastrar e gerenciar um perfil.
-3.  Uma URL compatível resultar no carregamento de até nove publicações.
-4.  As publicações forem exibidas corretamente em uma grade de três
-    colunas.
-5.  O usuário conseguir selecionar uma imagem do dispositivo.
-6.  A imagem selecionada aparecer no início da grade.
-7.  O usuário conseguir adicionar e remover várias imagens na mesma
-    sessão.
-8.  As imagens temporárias não forem enviadas ao armazenamento
-    permanente do produto.
-9.  Recarregar ou fechar a página descartar o planejamento temporário.
-10. A experiência funcionar adequadamente em desktop e mobile.
-11. Perfis incompatíveis e falhas da integração gerarem mensagens
-    claras.
-12. Os limites do plano forem aplicados no backend, e não somente na
-    interface.
+1.  A grade mostra nove imagens fictícias em três colunas.
+2.  O usuário pode selecionar imagens locais, visualizar a prévia e
+    adicioná-las à grade.
+3.  O usuário pode remover as imagens que adicionou.
+4.  O usuário pode reorganizar as imagens.
+5.  A interface funciona em larguras móveis e desktop, sem rolagem
+    horizontal.
+6.  Arquivos locais não são enviados ao servidor nem persistidos.
+7.  Recarregar ou fechar a página descarta as imagens e a ordem
+    temporária.
+8.  Não é necessário backend, conta ou autenticação para testar o
+    protótipo.
 
 ## 13. Métricas para validar o produto
 
@@ -706,18 +717,14 @@ versão.
 
 ## 15. Decisões pendentes antes do desenvolvimento
 
-1.  **Compatibilidade dos perfis:** definir se o MVP aceitará somente
-    perfis profissionais compatíveis com a API oficial ou se haverá um
-    provedor externo autorizado para ampliar a cobertura.
-2.  **Comportamento de ordenação:** confirmar se toda imagem nova será
-    inserida no início da grade, seguindo a ordem de publicação mais
-    recente.
-3.  **Limite de imagens:** definir o número máximo de imagens
-    temporárias simultâneas e o tamanho máximo de cada arquivo.
-4.  **Atualização do perfil:** definir quando e como as nove publicações
-    originais serão atualizadas.
-5.  **Limite do plano pago:** definir quantos perfis serão permitidos em
-    cada assinatura.
+1.  **Compatibilidade da integração:** confirmar os perfis públicos
+    profissionais e campos realmente disponíveis na API oficial.
+2.  **Perfis pessoais públicos:** só considerar suporte após validação
+    técnica e de uso.
+3.  **Limite de arquivos locais:** definir tamanho máximo e quantidade
+    adequada após testar em dispositivos móveis.
+4.  **Limite do plano pago:** definir em etapa posterior, após validar o
+    uso e os custos.
 
 ------------------------------------------------------------------------
 
